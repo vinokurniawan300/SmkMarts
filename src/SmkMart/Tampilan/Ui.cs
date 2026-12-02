@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Drawing.Drawing2D;
 using SmkMart.Models;
 using SmkMart.Services;
@@ -68,6 +69,7 @@ public class KartuPanel : Panel
 {
     private Color _warnaLatar = Tema.Kartu;
 
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Color WarnaLatar
     {
         get => _warnaLatar;
@@ -79,8 +81,11 @@ public class KartuPanel : Panel
         }
     }
 
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Color WarnaGaris { get; set; } = Tema.Garis;
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Color? WarnaAksenAtas { get; set; }
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int Radius { get; set; } = 10;
 
     public KartuPanel()
@@ -123,10 +128,15 @@ public class TombolBulat : Button
     private bool _hover;
     private bool _tekan;
 
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Color WarnaHover { get; set; } = Tema.UtamaHover;
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Color WarnaTekan { get; set; } = Tema.UtamaTekan;
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Color WarnaGaris { get; set; } = Color.Transparent;
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int TebalGaris { get; set; } = 0;
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int Radius { get; set; } = 8;
 
     public TombolBulat()
@@ -372,6 +382,7 @@ public sealed class BilahPanel : FlowLayoutPanel
     protected override void OnControlAdded(ControlEventArgs e)
     {
         base.OnControlAdded(e);
+        if (e.Control == null) return;
         e.Control.Anchor = AnchorStyles.Left;          // tanpa Top/Bottom = rata tengah vertikal
         e.Control.Margin = new Padding(0, 0, 10, 0);
     }
