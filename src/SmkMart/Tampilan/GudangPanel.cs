@@ -15,7 +15,7 @@ public class GudangPanel : PanelDasar
     {
         _store = store;
         _user = user;
-        Padding = new Padding(12);
+        Padding = new Padding(4, 6, 4, 4);
 
         Ui.Kolom(_gridMasuk, nameof(BarangMasuk.No), "No", bobot: 60);
         Ui.Kolom(_gridMasuk, nameof(BarangMasuk.Tanggal), "Tanggal", bobot: 75);
@@ -37,10 +37,19 @@ public class GudangPanel : PanelDasar
         Ui.Kolom(_gridKeluar, nameof(BarangKeluar.Keterangan), "Keterangan", bobot: 120);
 
         _tab = new TabElegan { Dock = DockStyle.Fill };
-        var halMasuk = new TabPage("Riwayat Barang Masuk") { Padding = new Padding(8) };
-        halMasuk.Controls.Add(_gridMasuk);
-        var halKeluar = new TabPage("Riwayat Barang Keluar") { Padding = new Padding(8) };
-        halKeluar.Controls.Add(_gridKeluar);
+
+        var kartuMasuk = Ui.Kartu(padding: 12);
+        kartuMasuk.Dock = DockStyle.Fill;
+        kartuMasuk.Controls.Add(_gridMasuk);
+        var halMasuk = new TabPage("Riwayat Barang Masuk") { Padding = new Padding(0, 8, 0, 0) };
+        halMasuk.Controls.Add(kartuMasuk);
+
+        var kartuKeluar = Ui.Kartu(padding: 12);
+        kartuKeluar.Dock = DockStyle.Fill;
+        kartuKeluar.Controls.Add(_gridKeluar);
+        var halKeluar = new TabPage("Riwayat Barang Keluar") { Padding = new Padding(0, 8, 0, 0) };
+        halKeluar.Controls.Add(kartuKeluar);
+
         _tab.TabPages.Add(halMasuk);
         _tab.TabPages.Add(halKeluar);
 

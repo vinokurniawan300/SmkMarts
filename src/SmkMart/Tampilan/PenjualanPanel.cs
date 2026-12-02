@@ -11,18 +11,18 @@ public class PenjualanPanel : PanelDasar
 
     private readonly DataGridView _gridBarang = Ui.BuatGrid();
     private readonly DataGridView _gridKeranjang = Ui.BuatGrid();
-    private readonly TextBox _cari = new() { PlaceholderText = "Cari barang...", Width = 230 };
-    private readonly NumericUpDown _qty = new() { Minimum = 1, Maximum = 100000, Value = 1, Width = 80 };
+    private readonly TextBox _cari = new() { PlaceholderText = "Cari kode / nama / kategori...", Width = 230, BorderStyle = BorderStyle.FixedSingle };
+    private readonly NumericUpDown _qty = new() { Minimum = 1, Maximum = 100000, Value = 1, Width = 80, BorderStyle = BorderStyle.FixedSingle };
     private readonly DateTimePicker _tanggal = Ui.Tanggal();
     private readonly Label _total = Ui.Lbl("Rp0", tebal: true, ukuran: 18);
     private readonly NumericUpDown _bayar = Ui.Angka(max: 2_000_000_000);
-    private readonly Label _kembali = Ui.Lbl("Rp0", tebal: true);
+    private readonly Label _kembali = Ui.Lbl("Rp0", tebal: true, ukuran: 11);
 
     public PenjualanPanel(DataStore store, Pengguna user)
     {
         _store = store;
         _user = user;
-        Padding = new Padding(12);
+        Padding = new Padding(4, 6, 4, 4);
 
         Ui.Kolom(_gridBarang, nameof(Barang.Kode), "Kode", bobot: 55);
         Ui.Kolom(_gridBarang, nameof(Barang.Nama), "Nama", bobot: 150);
@@ -44,18 +44,26 @@ public class PenjualanPanel : PanelDasar
         _cari.Margin = new Padding(0, 5, 8, 0);
         _qty.Margin = new Padding(0, 5, 12, 0);
 
+        var judulKiri = Ui.Lbl("Daftar Barang", tebal: true, ukuran: 11);
+        judulKiri.ForeColor = Tema.UtamaGelap;
+        judulKiri.Padding = new Padding(0, 0, 0, 4);
+
         var bilahKiri = Ui.Bilah();
         bilahKiri.Controls.Add(_cari);
-        bilahKiri.Controls.Add(new Label { Text = "Jumlah:", AutoSize = true, Margin = new Padding(0, 9, 6, 0) });
+        bilahKiri.Controls.Add(new Label { Text = "Jumlah:", AutoSize = true, Margin = new Padding(0, 9, 6, 0), BackColor = Color.Transparent });
         bilahKiri.Controls.Add(_qty);
         bilahKiri.Controls.Add(Ui.Tombol("Tambah ke Keranjang", (s, e) => TambahKeKeranjang(), utama: true, lebar: 180));
 
-        var kiri = new Panel { Dock = DockStyle.Fill, Padding = new Padding(0, 0, 8, 0) };
-        kiri.Controls.Add(_gridBarang);
-        kiri.Controls.Add(bilahKiri);
+        var kartuKiri = Ui.Kartu(padding: 14, aksenAtas: Tema.Utama);
+        kartuKiri.Dock = DockStyle.Fill;
+        kartuKiri.Margin = new Padding(0, 0, 8, 0);
+        kartuKiri.Controls.Add(_gridBarang);
+        kartuKiri.Controls.Add(bilahKiri);
+        kartuKiri.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 26, BackColor = Color.Transparent, Controls = { judulKiri } });
 
-        var judulKeranjang = Ui.Lbl("Keranjang Belanja", tebal: true);
-        judulKeranjang.Margin = new Padding(0, 9, 16, 0);
+        var judulKeranjang = Ui.Lbl("Keranjang Belanja", tebal: true, ukuran: 11);
+        judulKeranjang.ForeColor = Tema.UtamaGelap;
+        judulKeranjang.Margin = new Padding(0, 8, 16, 0);
 
         var bilahKanan = Ui.Bilah();
         bilahKanan.Controls.Add(judulKeranjang);
@@ -67,26 +75,42 @@ public class PenjualanPanel : PanelDasar
             ("Total", _total),
             ("Uang dibayar", _bayar),
             ("Kembalian", _kembali));
-        pembayaran.Dock = DockStyle.Bottom;
-        pembayaran.Padding = new Padding(0, 8, 0, 8);
+        pembayaran.Padding = new Padding(12, 10, 12, 10);
+
+        var kartuBayar = new KartuPanel
+        {
+            Dock = DockStyle.Bottom,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WarnaLatar = Tema.EmasPudar,
+            WarnaGaris = Tema.EmasMuda,
+            Radius = 8,
+            Padding = new Padding(4),
+            Margin = new Padding(0, 8, 0, 8)
+        };
+        kartuBayar.Controls.Add(pembayaran);
 
         var proses = Ui.TombolEmas("Proses Transaksi", (s, e) => Proses());
         proses.Dock = DockStyle.Bottom;
         proses.Height = 48;
         proses.Margin = Padding.Empty;
 
-        var kanan = new Panel { Dock = DockStyle.Fill, Padding = new Padding(8, 0, 0, 0) };
-        kanan.Controls.Add(_gridKeranjang);
-        kanan.Controls.Add(bilahKanan);
-        kanan.Controls.Add(pembayaran);
-        kanan.Controls.Add(proses);
+        var kartuKanan = Ui.Kartu(padding: 14, aksenAtas: Tema.Emas);
+        kartuKanan.Dock = DockStyle.Fill;
+        kartuKanan.Margin = new Padding(8, 0, 0, 0);
+        kartuKanan.Controls.Add(_gridKeranjang);
+        kartuKanan.Controls.Add(bilahKanan);
+        kartuKanan.Controls.Add(new Panel { Dock = DockStyle.Bottom, Height = 10, BackColor = Color.Transparent });
+        kartuKanan.Controls.Add(kartuBayar);
+        kartuKanan.Controls.Add(new Panel { Dock = DockStyle.Bottom, Height = 10, BackColor = Color.Transparent });
+        kartuKanan.Controls.Add(proses);
 
-        var tabel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
+        var tabel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Color.Transparent };
         tabel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55));
         tabel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45));
         tabel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        tabel.Controls.Add(kiri, 0, 0);
-        tabel.Controls.Add(kanan, 1, 0);
+        tabel.Controls.Add(kartuKiri, 0, 0);
+        tabel.Controls.Add(kartuKanan, 1, 0);
         Controls.Add(tabel);
 
         _cari.TextChanged += (s, e) => MuatBarang();

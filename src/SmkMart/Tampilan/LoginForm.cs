@@ -6,13 +6,13 @@ namespace SmkMart.Tampilan;
 public class LoginForm : DialogDasar
 {
     private readonly DataStore _store;
-    private readonly TextBox _username = new();
-    private readonly TextBox _password = new() { UseSystemPasswordChar = true };
-    private readonly Label _galat = new() { ForeColor = Tema.Bahaya, AutoSize = true, UseMnemonic = false };
+    private readonly TextBox _username = new() { BorderStyle = BorderStyle.FixedSingle, PlaceholderText = "Masukkan username" };
+    private readonly TextBox _password = new() { UseSystemPasswordChar = true, BorderStyle = BorderStyle.FixedSingle, PlaceholderText = "Masukkan password" };
+    private readonly Label _galat = new() { ForeColor = Tema.Bahaya, AutoSize = true, UseMnemonic = false, BackColor = Color.Transparent };
 
     public Pengguna? PenggunaMasuk { get; private set; }
 
-    public LoginForm(DataStore store) : base("Login - SMK MART", new Size(520, 470), "Masuk", "Keluar")
+    public LoginForm(DataStore store) : base("Login - SMK MART", new Size(520, 500), "Masuk", "Keluar")
     {
         _store = store;
         StartPosition = FormStartPosition.CenterScreen;
@@ -25,14 +25,15 @@ public class LoginForm : DialogDasar
             _username.Focus();
         };
 
-        var judul = new Panel { Dock = DockStyle.Top, Height = 128, BackColor = Tema.UtamaGelap };
+        var judul = new Panel { Dock = DockStyle.Top, Height = 136, BackColor = Tema.UtamaGelap };
         judul.Controls.Add(new Label
         {
-            Text = "Aplikasi Kasir dan Gudang",
+            Text = "Sistem Informasi Kasir & Gudang",
             Dock = DockStyle.Fill,
             ForeColor = Tema.TeksPadaGelap,
-            Font = new Font("Segoe UI", 12f),
+            Font = new Font("Segoe UI", 11.5f),
             TextAlign = ContentAlignment.TopCenter,
+            Padding = new Padding(0, 6, 0, 0),
             UseMnemonic = false
         });
         judul.Controls.Add(new Panel { Dock = DockStyle.Bottom, Height = 3, BackColor = Tema.Emas });
@@ -40,29 +41,36 @@ public class LoginForm : DialogDasar
         {
             Text = "SMK MART",
             Dock = DockStyle.Top,
-            Height = 76,
+            Height = 78,
             ForeColor = Tema.EmasMuda,
             TextAlign = ContentAlignment.BottomCenter,
-            Font = new Font(Tema.HurufJudul, 30f, FontStyle.Bold),
+            Font = new Font(Tema.HurufJudul, 28f, FontStyle.Bold),
             UseMnemonic = false
         });
 
         var form = Ui.Formulir(("Username", _username), ("Password", _password), ("", _galat));
-        form.Font = new Font("Segoe UI", 13f);
-        form.Padding = new Padding(28, 24, 28, 0);
-        _galat.Font = new Font("Segoe UI", 11f);
+        form.Font = new Font("Segoe UI", 12f);
+        form.Padding = new Padding(20, 20, 20, 10);
+        _galat.Font = new Font("Segoe UI", 10.5f, FontStyle.Bold);
+
+        var kartu = Ui.Kartu(padding: 8, aksenAtas: Tema.Utama);
+        kartu.Dock = DockStyle.Fill;
+        kartu.Controls.Add(form);
+
+        var wadah = new Panel { Dock = DockStyle.Fill, Padding = new Padding(24, 20, 24, 18), BackColor = Tema.Latar };
+        wadah.Controls.Add(kartu);
 
         // Tombol Masuk/Keluar diperbesar
         PanelTombol.Height = 72;
-        PanelTombol.Padding = new Padding(16, 12, 16, 0);
+        PanelTombol.Padding = new Padding(20, 12, 20, 12);
         foreach (var b in new[] { BtnOk, BtnBatal })
         {
-            b.Font = new Font("Segoe UI", 12f, FontStyle.Bold);
-            b.MinimumSize = new Size(130, 46);
+            b.Font = new Font("Segoe UI", 11.5f, FontStyle.Bold);
+            b.MinimumSize = new Size(135, 46);
         }
 
-        var isi = new Panel { Dock = DockStyle.Fill };
-        isi.Controls.Add(form);
+        var isi = new Panel { Dock = DockStyle.Fill, BackColor = Tema.Latar };
+        isi.Controls.Add(wadah);
         isi.Controls.Add(judul);
         Isi(isi);
     }

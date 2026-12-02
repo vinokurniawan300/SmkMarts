@@ -17,16 +17,23 @@ public class LaporanPanel : PanelDasar
     private readonly DateTimePicker _akhir = new() { Format = DateTimePickerFormat.Custom, CustomFormat = "yyyy-MM-dd", ShowCheckBox = true, Checked = false, Width = 150 };
     private readonly ComboBox _urutJual = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 130, Margin = new Padding(0, 5, 14, 0) };
     private readonly DataGridView _gridJual = Ui.BuatGrid();
-    private readonly Label _ringkasJual = new() { Dock = DockStyle.Fill, Font = new Font("Segoe UI", 11f, FontStyle.Bold), ForeColor = Tema.UtamaGelap, Padding = new Padding(8), UseMnemonic = false };
-    private readonly ListBox _terlaris = new() { Dock = DockStyle.Fill, BorderStyle = BorderStyle.None };
+    private Label _kpiJualTransaksi = null!;
+    private Label _kpiJualPendapatan = null!;
+    private readonly ListBox _terlaris = new() { Dock = DockStyle.Fill, BorderStyle = BorderStyle.None, BackColor = Color.White, Font = new Font("Segoe UI", 9.5f) };
 
     private readonly DateTimePicker _awalLaba = Pemilih();
     private readonly DateTimePicker _akhirLaba = Pemilih();
     private readonly DataGridView _gridLaba = Ui.BuatGrid();
-    private readonly Label _ringkasLaba = new() { Dock = DockStyle.Bottom, AutoSize = true, MinimumSize = new Size(0, 130), Font = new Font("Segoe UI", 11f, FontStyle.Bold), Padding = new Padding(8), UseMnemonic = false };
+    private Label _kpiLabaPendapatan = null!;
+    private Label _kpiLabaKotor = null!;
+    private Label _kpiLabaPembelian = null!;
+    private Label _kpiLabaBersih = null!;
     private readonly DataGridView _gridHarga = Ui.BuatGrid();
 
-    private readonly Label _ringkasStok = new() { Dock = DockStyle.Top, AutoSize = true, MinimumSize = new Size(0, 90), Font = new Font("Consolas", 10f), Padding = new Padding(4, 8, 4, 0), UseMnemonic = false };
+    private Label _kpiStokMasuk = null!;
+    private Label _kpiStokKeluar = null!;
+    private Label _kpiStokTerjual = null!;
+    private Label _kpiStokMenipis = null!;
     private readonly DataGridView _gridStok = Ui.BuatGrid();
 
     private static DateTimePicker Pemilih() => new()
@@ -44,7 +51,7 @@ public class LaporanPanel : PanelDasar
         _store = store;
         _penjualan = penjualan;
         _stok = stok;
-        Padding = new Padding(12);
+        Padding = new Padding(4, 6, 4, 4);
 
         var tab = new TabElegan { Dock = DockStyle.Fill };
         if (penjualan) tab.TabPages.Add(BuatHalamanPenjualan());
@@ -67,37 +74,72 @@ public class LaporanPanel : PanelDasar
         _akhir.Margin = new Padding(0, 5, 14, 0);
 
         var bilah = Ui.Bilah();
-        bilah.Controls.Add(new Label { Text = "Dari:", AutoSize = true, Margin = new Padding(0, 9, 6, 0) });
+        bilah.Controls.Add(new Label { Text = "Dari:", AutoSize = true, Margin = new Padding(0, 9, 6, 0), BackColor = Color.Transparent });
         bilah.Controls.Add(_awal);
-        bilah.Controls.Add(new Label { Text = "Sampai:", AutoSize = true, Margin = new Padding(0, 9, 6, 0) });
+        bilah.Controls.Add(new Label { Text = "Sampai:", AutoSize = true, Margin = new Padding(0, 9, 6, 0), BackColor = Color.Transparent });
         bilah.Controls.Add(_akhir);
-        bilah.Controls.Add(new Label { Text = "Urutan:", AutoSize = true, Margin = new Padding(0, 9, 6, 0) });
+        bilah.Controls.Add(new Label { Text = "Urutan:", AutoSize = true, Margin = new Padding(0, 9, 6, 0), BackColor = Color.Transparent });
         _urutJual.Items.AddRange(new object[] { "Terbaru dulu", "Terlama dulu" });
         _urutJual.SelectedIndex = 0;
         _urutJual.SelectedIndexChanged += (s, e) => Tampilkan(false);
         bilah.Controls.Add(_urutJual);
-        bilah.Controls.Add(Ui.Tombol("Tampilkan", (s, e) => Tampilkan(true), utama: true, lebar: 110));
+        bilah.Controls.Add(Ui.Tombol("Tampilkan", (s, e) => Tampilkan(true), utama: true, lebar: 115));
         bilah.Controls.Add(new Label
         {
             Text = "Kosong = semua tanggal. Klik 2x baris = struk.",
             AutoSize = true,
             ForeColor = Tema.TeksRedup,
-            Margin = new Padding(6, 9, 0, 0)
+            Margin = new Padding(6, 9, 0, 0),
+            BackColor = Color.Transparent
         });
 
-        var grup = new GroupBox { Text = "Barang Terlaris", Dock = DockStyle.Fill, Padding = new Padding(8) };
-        grup.Controls.Add(_terlaris);
+        var kartuTransaksi = Ui.KartuKpi("TOTAL TRANSAKSI", out _kpiJualTransaksi, Tema.Utama);
+        var kartuPendapatan = Ui.KartuKpi("TOTAL PENDAPATAN", out _kpiJualPendapatan, Tema.Emas);
 
-        var ringkas = new TableLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, ColumnCount = 2, RowCount = 1 };
-        ringkas.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        ringkas.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        ringkas.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        grup.MinimumSize = new Size(0, 170);
-        ringkas.Controls.Add(_ringkasJual, 0, 0);
-        ringkas.Controls.Add(grup, 1, 0);
+        var panelKpi = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Color.Transparent };
+        panelKpi.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45));
+        panelKpi.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55));
+        panelKpi.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        panelKpi.Controls.Add(kartuTransaksi, 0, 0);
+        panelKpi.Controls.Add(kartuPendapatan, 1, 0);
 
-        var hal = new TabPage("Laporan Penjualan") { Padding = new Padding(8) };
-        hal.Controls.Add(_gridJual);
+        var kartuTerlaris = Ui.Kartu(padding: 12, aksenAtas: Tema.UtamaGelap);
+        kartuTerlaris.Dock = DockStyle.Fill;
+        var lblTerlaris = new Label
+        {
+            Text = "BARANG TERLARIS",
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            ForeColor = Tema.TeksRedup,
+            Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+            Padding = new Padding(0, 0, 0, 6),
+            BackColor = Color.Transparent,
+            UseMnemonic = false
+        };
+        kartuTerlaris.Controls.Add(_terlaris);
+        kartuTerlaris.Controls.Add(lblTerlaris);
+
+        var ringkas = new TableLayoutPanel
+        {
+            Dock = DockStyle.Bottom,
+            Height = 152,
+            ColumnCount = 2,
+            RowCount = 1,
+            Padding = new Padding(0, 10, 0, 0),
+            BackColor = Color.Transparent
+        };
+        ringkas.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52));
+        ringkas.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48));
+        ringkas.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        ringkas.Controls.Add(panelKpi, 0, 0);
+        ringkas.Controls.Add(kartuTerlaris, 1, 0);
+
+        var kartuGrid = Ui.Kartu(padding: 12);
+        kartuGrid.Dock = DockStyle.Fill;
+        kartuGrid.Controls.Add(_gridJual);
+
+        var hal = new TabPage("Laporan Penjualan") { Padding = new Padding(0, 8, 0, 0) };
+        hal.Controls.Add(kartuGrid);
         hal.Controls.Add(ringkas);
         hal.Controls.Add(bilah);
         return hal;
@@ -131,22 +173,50 @@ public class LaporanPanel : PanelDasar
         };
 
         var bilah = Ui.Bilah();
-        bilah.Controls.Add(new Label { Text = "Dari:", AutoSize = true, Margin = new Padding(0, 9, 6, 0) });
+        bilah.Controls.Add(new Label { Text = "Dari:", AutoSize = true, Margin = new Padding(0, 9, 6, 0), BackColor = Color.Transparent });
         bilah.Controls.Add(_awalLaba);
-        bilah.Controls.Add(new Label { Text = "Sampai:", AutoSize = true, Margin = new Padding(0, 9, 6, 0) });
+        bilah.Controls.Add(new Label { Text = "Sampai:", AutoSize = true, Margin = new Padding(0, 9, 6, 0), BackColor = Color.Transparent });
         bilah.Controls.Add(_akhirLaba);
-        bilah.Controls.Add(Ui.Tombol("Tampilkan", (s, e) => TampilkanLaba(true), utama: true, lebar: 110));
+        bilah.Controls.Add(Ui.Tombol("Tampilkan", (s, e) => TampilkanLaba(true), utama: true, lebar: 115));
         bilah.Controls.Add(new Label
         {
             Text = "Laba / rugi bersih = pendapatan penjualan - pembelian dari supplier (barang masuk).",
             AutoSize = true,
             ForeColor = Tema.TeksRedup,
-            Margin = new Padding(6, 9, 0, 0)
+            Margin = new Padding(6, 9, 0, 0),
+            BackColor = Color.Transparent
         });
 
-        var hal = new TabPage("Laba / Rugi") { Padding = new Padding(8) };
-        hal.Controls.Add(_gridLaba);
-        hal.Controls.Add(_ringkasLaba);
+        var kpiStrip = new TableLayoutPanel
+        {
+            Dock = DockStyle.Bottom,
+            Height = 104,
+            ColumnCount = 4,
+            RowCount = 1,
+            Padding = new Padding(0, 10, 0, 0),
+            BackColor = Color.Transparent
+        };
+        for (int i = 0; i < 4; i++) kpiStrip.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
+        kpiStrip.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        var c1 = Ui.KartuKpi("PENDAPATAN PENJUALAN", out _kpiLabaPendapatan, Tema.Utama);
+        var c2 = Ui.KartuKpi("LABA KOTOR", out _kpiLabaKotor, Tema.UtamaHover);
+        var c3 = Ui.KartuKpi("PEMBELIAN SUPPLIER", out _kpiLabaPembelian, Tema.Emas);
+        var c4 = Ui.KartuKpi("LABA / RUGI BERSIH", out _kpiLabaBersih, Tema.UtamaGelap);
+        c4.Margin = Padding.Empty;
+
+        kpiStrip.Controls.Add(c1, 0, 0);
+        kpiStrip.Controls.Add(c2, 1, 0);
+        kpiStrip.Controls.Add(c3, 2, 0);
+        kpiStrip.Controls.Add(c4, 3, 0);
+
+        var kartuGrid = Ui.Kartu(padding: 12);
+        kartuGrid.Dock = DockStyle.Fill;
+        kartuGrid.Controls.Add(_gridLaba);
+
+        var hal = new TabPage("Laba / Rugi") { Padding = new Padding(0, 8, 0, 0) };
+        hal.Controls.Add(kartuGrid);
+        hal.Controls.Add(kpiStrip);
         hal.Controls.Add(bilah);
         return hal;
     }
@@ -177,8 +247,12 @@ public class LaporanPanel : PanelDasar
             }
         };
 
-        var hal = new TabPage("Riwayat Harga") { Padding = new Padding(8) };
-        hal.Controls.Add(_gridHarga);
+        var kartuGrid = Ui.Kartu(padding: 12);
+        kartuGrid.Dock = DockStyle.Fill;
+        kartuGrid.Controls.Add(_gridHarga);
+
+        var hal = new TabPage("Riwayat Harga") { Padding = new Padding(0, 8, 0, 0) };
+        hal.Controls.Add(kartuGrid);
         return hal;
     }
 
@@ -193,9 +267,36 @@ public class LaporanPanel : PanelDasar
         Ui.Kolom(_gridStok, nameof(Barang.StokMin), "Stok Min", JenisKolom.Angka, 60);
         Ui.TandaiStokMenipis(_gridStok);
 
-        var hal = new TabPage("Laporan Stok & Gudang") { Padding = new Padding(8) };
-        hal.Controls.Add(_gridStok);
-        hal.Controls.Add(_ringkasStok);
+        var kpiStrip = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            Height = 104,
+            ColumnCount = 4,
+            RowCount = 1,
+            Padding = new Padding(0, 0, 0, 10),
+            BackColor = Color.Transparent
+        };
+        for (int i = 0; i < 4; i++) kpiStrip.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
+        kpiStrip.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        var c1 = Ui.KartuKpi("BARANG MASUK (GUDANG)", out _kpiStokMasuk, Tema.Utama);
+        var c2 = Ui.KartuKpi("KELUAR NON-PENJUALAN", out _kpiStokKeluar, Tema.Emas);
+        var c3 = Ui.KartuKpi("BARANG TERJUAL", out _kpiStokTerjual, Tema.UtamaGelap);
+        var c4 = Ui.KartuKpi("STOK DI BAWAH MINIMUM", out _kpiStokMenipis, Tema.Bahaya);
+        c4.Margin = Padding.Empty;
+
+        kpiStrip.Controls.Add(c1, 0, 0);
+        kpiStrip.Controls.Add(c2, 1, 0);
+        kpiStrip.Controls.Add(c3, 2, 0);
+        kpiStrip.Controls.Add(c4, 3, 0);
+
+        var kartuGrid = Ui.Kartu(padding: 12);
+        kartuGrid.Dock = DockStyle.Fill;
+        kartuGrid.Controls.Add(_gridStok);
+
+        var hal = new TabPage("Laporan Stok & Gudang") { Padding = new Padding(0, 8, 0, 0) };
+        hal.Controls.Add(kartuGrid);
+        hal.Controls.Add(kpiStrip);
         return hal;
     }
 
@@ -232,14 +333,15 @@ public class LaporanPanel : PanelDasar
             .Select(t => new BarisPenjualan(t.No, t.Tanggal, t.Kasir, lap.ItemPerTransaksi.GetValueOrDefault(t.No), t.Total))
             .ToList();
 
-        _ringkasJual.Text = lap.Daftar.Count == 0
-            ? "Tidak ada transaksi pada rentang tanggal tersebut."
-            : $"Total transaksi  : {lap.Daftar.Count}\nTotal pendapatan : {Fmt.Rupiah(lap.TotalPendapatan)}";
+        _kpiJualTransaksi.Text = $"{lap.Daftar.Count} transaksi";
+        _kpiJualPendapatan.Text = Fmt.Rupiah(lap.TotalPendapatan);
 
         _terlaris.Items.Clear();
         int no = 1;
         foreach (var p in lap.Terlaris)
-            _terlaris.Items.Add($"{no++}. {p.Key}: {p.Value} unit terjual");
+            _terlaris.Items.Add($"{no++}. {p.Key} — {p.Value} unit");
+        if (_terlaris.Items.Count == 0)
+            _terlaris.Items.Add("Belum ada data penjualan.");
     }
 
     private void TampilkanLaba(bool daritombol)
@@ -258,18 +360,20 @@ public class LaporanPanel : PanelDasar
 
         if (lap.Baris.Count == 0 && lap.Pembelian == 0)
         {
-            _ringkasLaba.ForeColor = Tema.Teks;
-            _ringkasLaba.Text = "Tidak ada penjualan pada rentang tanggal tersebut.";
+            _kpiLabaPendapatan.Text = "Rp0";
+            _kpiLabaKotor.Text = "Rp0";
+            _kpiLabaPembelian.Text = "Rp0";
+            _kpiLabaBersih.ForeColor = Tema.TeksRedup;
+            _kpiLabaBersih.Text = "Rp0";
             return;
         }
 
         string status = lap.LabaBersih > 0 ? "UNTUNG" : lap.LabaBersih < 0 ? "RUGI" : "IMPAS";
-        _ringkasLaba.ForeColor = lap.LabaBersih > 0 ? Tema.UtamaGelap : lap.LabaBersih < 0 ? Tema.Bahaya : Tema.Teks;
-        _ringkasLaba.Text =
-            $"Pendapatan penjualan : {Fmt.Rupiah(lap.Pendapatan)}\n" +
-            $"Laba kotor (setelah modal barang terjual) : {Fmt.Rupiah(lap.Laba)}\n" +
-            $"Pembelian dari supplier (barang masuk) : {Fmt.Rupiah(lap.Pembelian)}\n" +
-            $"Laba / Rugi bersih : {Fmt.Rupiah(lap.LabaBersih)}  ({status})";
+        _kpiLabaPendapatan.Text = Fmt.Rupiah(lap.Pendapatan);
+        _kpiLabaKotor.Text = Fmt.Rupiah(lap.Laba);
+        _kpiLabaPembelian.Text = Fmt.Rupiah(lap.Pembelian);
+        _kpiLabaBersih.ForeColor = lap.LabaBersih > 0 ? Tema.UtamaGelap : lap.LabaBersih < 0 ? Tema.Bahaya : Tema.Teks;
+        _kpiLabaBersih.Text = $"{Fmt.Rupiah(lap.LabaBersih)} ({status})";
     }
 
     private void TampilkanRiwayatHarga()
@@ -309,13 +413,11 @@ public class LaporanPanel : PanelDasar
     private void TampilkanStok()
     {
         var r = _store.Ringkasan();
-        _ringkasStok.Text =
-            $"Total barang masuk (gudang)       : {r.TotalMasuk} unit\n" +
-            $"Total barang keluar non-penjualan : {r.TotalKeluar} unit\n" +
-            $"Total barang terjual (penjualan)  : {r.TotalTerjual} unit\n" +
-            (r.JumlahMenipis > 0
-                ? $"Jenis barang di bawah stok minimum : {r.JumlahMenipis}"
-                : "Semua stok barang dalam kondisi aman.");
+        _kpiStokMasuk.Text = $"{r.TotalMasuk} unit";
+        _kpiStokKeluar.Text = $"{r.TotalKeluar} unit";
+        _kpiStokTerjual.Text = $"{r.TotalTerjual} unit";
+        _kpiStokMenipis.ForeColor = r.JumlahMenipis > 0 ? Tema.Bahaya : Tema.Utama;
+        _kpiStokMenipis.Text = r.JumlahMenipis > 0 ? $"{r.JumlahMenipis} jenis" : "Aman (0)";
 
         _gridStok.DataSource = _store.SemuaBarang().OrderBy(b => b.Nama, StringComparer.OrdinalIgnoreCase).ToList();
     }

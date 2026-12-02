@@ -8,14 +8,14 @@ public class BarangPanel : PanelDasar
     private readonly DataStore _store;
     private readonly bool _bisaUbah;
     private readonly DataGridView _grid = Ui.BuatGrid();
-    private readonly TextBox _cari = new() { PlaceholderText = "Cari kode / nama / kategori...", Width = 280 };
+    private readonly TextBox _cari = new() { PlaceholderText = "Cari kode / nama / kategori...", Width = 280, BorderStyle = BorderStyle.FixedSingle };
     private readonly ComboBox _urut = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 210 };
 
     public BarangPanel(DataStore store, bool bisaUbah)
     {
         _store = store;
         _bisaUbah = bisaUbah;
-        Padding = new Padding(12);
+        Padding = new Padding(4, 6, 4, 4);
 
         Ui.Kolom(_grid, nameof(Barang.Kode), "Kode", bobot: 55);
         Ui.Kolom(_grid, nameof(Barang.Nama), "Nama", bobot: 150);
@@ -40,7 +40,7 @@ public class BarangPanel : PanelDasar
         bilah.Controls.Add(_urut);
         if (bisaUbah)
         {
-            bilah.Controls.Add(Ui.Tombol("Tambah", (s, e) => Tambah(), utama: true, lebar: 100));
+            bilah.Controls.Add(Ui.Tombol("Tambah", (s, e) => Tambah(), utama: true, lebar: 105));
             bilah.Controls.Add(Ui.Tombol("Ubah", (s, e) => Ubah(), lebar: 100));
             bilah.Controls.Add(Ui.Tombol("Hapus", (s, e) => Hapus(), bahaya: true, lebar: 100));
             _grid.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) Ubah(); };
@@ -49,8 +49,11 @@ public class BarangPanel : PanelDasar
         _cari.TextChanged += (s, e) => Segarkan();
         _urut.SelectedIndexChanged += (s, e) => Segarkan();
 
-        Controls.Add(_grid);
-        Controls.Add(bilah);
+        var kartu = Ui.Kartu(padding: 14, aksenAtas: Tema.Utama);
+        kartu.Dock = DockStyle.Fill;
+        kartu.Controls.Add(_grid);
+        kartu.Controls.Add(bilah);
+        Controls.Add(kartu);
     }
 
     public override void Segarkan()

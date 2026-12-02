@@ -13,7 +13,7 @@ public class PenggunaPanel : PanelDasar
     {
         _store = store;
         _user = user;
-        Padding = new Padding(12);
+        Padding = new Padding(4, 6, 4, 4);
 
         Ui.Kolom(_grid, nameof(Pengguna.Username), "Username");
         Ui.Kolom(_grid, nameof(Pengguna.Nama), "Nama", bobot: 160);
@@ -21,12 +21,15 @@ public class PenggunaPanel : PanelDasar
         _grid.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) Ubah(); };
 
         var bilah = Ui.Bilah();
-        bilah.Controls.Add(Ui.Tombol("Tambah", (s, e) => Tambah(), utama: true, lebar: 100));
+        bilah.Controls.Add(Ui.Tombol("Tambah", (s, e) => Tambah(), utama: true, lebar: 105));
         bilah.Controls.Add(Ui.Tombol("Ubah", (s, e) => Ubah(), lebar: 100));
         bilah.Controls.Add(Ui.Tombol("Hapus", (s, e) => Hapus(), bahaya: true, lebar: 100));
 
-        Controls.Add(_grid);
-        Controls.Add(bilah);
+        var kartu = Ui.Kartu(padding: 14, aksenAtas: Tema.Utama);
+        kartu.Dock = DockStyle.Fill;
+        kartu.Controls.Add(_grid);
+        kartu.Controls.Add(bilah);
+        Controls.Add(kartu);
     }
 
     public override void Segarkan() => _grid.DataSource = _store.SemuaPengguna();

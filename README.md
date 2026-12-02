@@ -24,6 +24,7 @@ Tambahan di versi GUI:
 
 ## Riwayat versi
 
+- **1.0.4** - Pembaruan tampilan modern: kartu bersudut membulat, tombol kustom, tab bergaya pill, kartu KPI laporan, serta penyegaran layout login, header, dan kasir.
 - **1.0.3** - Perbaikan tumpang tindih: judul tab terpotong dan teks ringkasan laporan tertimpa tabel di skala DPI besar.
 - **1.0.2** - Tampilan mengikuti DPI/skala layar (100%-300%, ganti monitor), jendela tidak melebihi area layar, menu login diperbesar.
 
