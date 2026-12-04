@@ -6,7 +6,7 @@
 ; Hasil: installer-output\SmkMart-Setup-<versi>.exe
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.4"
+  #define MyAppVersion "1.0.5"
 #endif
 #define MyAppName "SMK MART"
 #define MyAppExe "SmkMart.exe"

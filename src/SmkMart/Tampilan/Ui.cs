@@ -63,6 +63,16 @@ public static class GrafikUi
         path.CloseFigure();
         return path;
     }
+
+    public static Color WarnaLatarInduk(Control? kontrol)
+    {
+        for (var p = kontrol?.Parent; p != null; p = p.Parent)
+        {
+            if (p.BackColor != Color.Empty && p.BackColor.A == 255)
+                return p.BackColor;
+        }
+        return Tema.Latar;
+    }
 }
 
 public class KartuPanel : Panel
@@ -98,7 +108,7 @@ public class KartuPanel : Panel
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
-        g.Clear(Parent?.BackColor ?? Tema.Latar);
+        g.Clear(GrafikUi.WarnaLatarInduk(this));
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
         float skala = DeviceDpi / 96f;
@@ -184,7 +194,7 @@ public class TombolBulat : Button
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
-        g.Clear(Parent?.BackColor ?? Tema.Latar);
+        g.Clear(GrafikUi.WarnaLatarInduk(this));
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
         float skala = DeviceDpi / 96f;
