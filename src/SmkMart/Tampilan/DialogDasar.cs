@@ -19,27 +19,19 @@ public abstract class DialogDasar : FormDasar
         ShowInTaskbar = false;
 
         BtnOk = Ui.Tombol(okTeks, (s, e) => Konfirmasi(), utama: true, lebar: 115);
-        BtnBatal = Ui.Tombol(batalTeks, (s, e) => DialogResult = DialogResult.Cancel, lebar: 105);
+        BtnBatal = Ui.Tombol(batalTeks, (s, e) => DialogResult = DialogResult.Cancel, lebar: 105, gaya: GayaTombol.Teks);
 
         PanelTombol = new FlowLayoutPanel
         {
             Dock = DockStyle.Bottom,
-            Height = 62,
+            Height = 72,
             FlowDirection = FlowDirection.RightToLeft,
-            Padding = new Padding(16, 12, 16, 10),
+            Padding = new Padding(20, 12, 20, 12),
             BackColor = Tema.Kartu
         };
         PanelTombol.Controls.Add(BtnBatal);
         PanelTombol.Controls.Add(BtnOk);
 
-        var garisBawah = new Panel
-        {
-            Dock = DockStyle.Bottom,
-            Height = 1,
-            BackColor = Tema.Garis
-        };
-
-        Controls.Add(garisBawah);
         Controls.Add(PanelTombol);
 
         AcceptButton = BtnOk;

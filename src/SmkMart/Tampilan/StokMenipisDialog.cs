@@ -34,15 +34,14 @@ public class StokMenipisDialog : FormDasar
         var bawah = new FlowLayoutPanel
         {
             Dock = DockStyle.Bottom,
-            Height = 62,
+            Height = 72,
             FlowDirection = FlowDirection.RightToLeft,
-            Padding = new Padding(16, 12, 16, 10),
+            Padding = new Padding(20, 12, 20, 12),
             BackColor = Tema.Kartu
         };
         bawah.Controls.Add(tutup);
 
         Controls.Add(wadah);
-        Controls.Add(new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Tema.Garis });
         Controls.Add(bawah);
         AcceptButton = tutup;
         CancelButton = tutup;

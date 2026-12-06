@@ -24,6 +24,7 @@ Tambahan di versi GUI:
 
 ## Riwayat versi
 
+- **1.0.6** - Tampilan Material 3 Expressive: palet tonal hijau (primary, secondary, tertiary emas), tombol pil dengan lapisan status dan animasi bentuk saat ditekan, kartu bersudut besar tanpa garis tepi, tab navigasi pil dengan indikator aktif, tabel bergaya M3, header mengambang, kartu KPI berwarna kontainer.
 - **1.0.5** - Perbaikan rendering sudut tombol dan kartu pada kontainer transparan agar tidak muncul persegi hitam.
 - **1.0.4** - Pembaruan tampilan modern: kartu bersudut membulat, tombol kustom, tab bergaya pill, kartu KPI laporan, serta penyegaran layout login, header, dan kasir.
 - **1.0.3** - Perbaikan tumpang tindih: judul tab terpotong dan teks ringkasan laporan tertimpa tabel di skala DPI besar.

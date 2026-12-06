@@ -83,8 +83,7 @@ public class PenjualanPanel : PanelDasar
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             WarnaLatar = Tema.EmasPudar,
-            WarnaGaris = Tema.EmasMuda,
-            Radius = 8,
+            Radius = 22,
             Padding = new Padding(4),
             Margin = new Padding(0, 8, 0, 8)
         };

@@ -10,14 +10,14 @@ public class MainForm : FormDasar
     private readonly Pengguna _user;
     private readonly TabElegan _tab = new() { Dock = DockStyle.Fill };
     private readonly List<PanelDasar> _panel = new();
-    private readonly Panel _bannerPanel = new() { Dock = DockStyle.Bottom, Height = 38, Cursor = Cursors.Hand };
+    private readonly Panel _bannerPanel = new() { Dock = DockStyle.Bottom, Height = 46, Cursor = Cursors.Hand };
     private readonly Label _banner = new()
     {
         Dock = DockStyle.Fill,
         TextAlign = ContentAlignment.MiddleLeft,
-        Padding = new Padding(16, 0, 16, 0),
+        Padding = new Padding(24, 0, 16, 0),
         Cursor = Cursors.Hand,
-        Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+        Font = new Font(Tema.HurufTebal, 9.5f),
         UseMnemonic = false
     };
     private readonly Label _bannerAksi = new()
@@ -25,9 +25,9 @@ public class MainForm : FormDasar
         Dock = DockStyle.Right,
         AutoSize = true,
         TextAlign = ContentAlignment.MiddleRight,
-        Padding = new Padding(0, 0, 16, 0),
+        Padding = new Padding(0, 0, 24, 0),
         Cursor = Cursors.Hand,
-        Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+        Font = new Font(Tema.HurufTebal, 9f),
         UseMnemonic = false
     };
 
@@ -51,19 +51,17 @@ public class MainForm : FormDasar
 
         _bannerPanel.Controls.Add(_banner);
         _bannerPanel.Controls.Add(_bannerAksi);
-        _bannerPanel.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 1, BackColor = Tema.Garis });
         _banner.Click += (s, e) => LihatStokMenipis();
         _bannerAksi.Click += (s, e) => LihatStokMenipis();
         _bannerPanel.Click += (s, e) => LihatStokMenipis();
 
         BuatTab();
 
-        var wadahTab = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 8, 12, 6), BackColor = Tema.Latar };
+        var wadahTab = new Panel { Dock = DockStyle.Fill, Padding = new Padding(16, 6, 16, 8), BackColor = Tema.Latar };
         wadahTab.Controls.Add(_tab);
 
         Controls.Add(wadahTab);
         Controls.Add(_bannerPanel);
-        Controls.Add(new Panel { Dock = DockStyle.Top, Height = 3, BackColor = Tema.Emas });
         Controls.Add(BuatHeader());
 
         SegarkanSemua();
@@ -71,7 +69,12 @@ public class MainForm : FormDasar
 
     private Panel BuatHeader()
     {
-        var header = new Panel { Dock = DockStyle.Top, Height = 86, BackColor = Tema.UtamaGelap };
+        var header = new KartuPanel
+        {
+            Dock = DockStyle.Fill,
+            WarnaLatar = Tema.Utama,
+            Radius = 32
+        };
 
         var kiri = new FlowLayoutPanel
         {
@@ -79,24 +82,23 @@ public class MainForm : FormDasar
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             WrapContents = false,
-            Padding = new Padding(18, 14, 0, 12),
+            Padding = new Padding(24, 14, 0, 12),
             BackColor = Color.Transparent
         };
 
         var lencana = new KartuPanel
         {
-            Size = new Size(46, 46),
-            WarnaLatar = Tema.Emas,
-            WarnaGaris = Tema.EmasGelap,
-            Radius = 10,
+            Size = new Size(50, 50),
+            WarnaLatar = Tema.EmasMuda,
+            Radius = 18,
             Margin = new Padding(0, 2, 14, 0)
         };
         lencana.Controls.Add(new Label
         {
             Text = "SM",
             Dock = DockStyle.Fill,
-            ForeColor = Tema.UtamaGelap,
-            Font = new Font("Segoe UI", 14f, FontStyle.Bold),
+            ForeColor = Tema.PadaEmasMuda,
+            Font = new Font(Tema.HurufTebal, 14f),
             TextAlign = ContentAlignment.MiddleCenter,
             BackColor = Color.Transparent,
             UseMnemonic = false
@@ -115,8 +117,8 @@ public class MainForm : FormDasar
         judul.Controls.Add(new Label
         {
             Text = "SMK MART",
-            ForeColor = Tema.EmasMuda,
-            Font = new Font(Tema.HurufJudul, 19f, FontStyle.Bold),
+            ForeColor = Color.White,
+            Font = new Font(Tema.HurufJudul, 19f),
             AutoSize = true,
             Margin = new Padding(0),
             UseMnemonic = false
@@ -125,7 +127,7 @@ public class MainForm : FormDasar
         {
             Text = "Aplikasi Kasir & Gudang",
             ForeColor = Tema.TeksPadaGelap,
-            Font = new Font("Segoe UI", 9.5f),
+            Font = new Font(Tema.HurufBiasa, 9.5f),
             AutoSize = true,
             Margin = new Padding(1, 0, 0, 0),
             UseMnemonic = false
@@ -135,7 +137,6 @@ public class MainForm : FormDasar
         kiri.Controls.Add(judul);
 
         header.Controls.Add(kiri);
-        header.Height = Math.Max(86, kiri.PreferredSize.Height + 6);
 
         var kanan = new FlowLayoutPanel
         {
@@ -143,7 +144,7 @@ public class MainForm : FormDasar
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             WrapContents = false,
-            Padding = new Padding(0, 22, 16, 0),
+            Padding = new Padding(0, 22, 22, 0),
             BackColor = Color.Transparent
         };
 
@@ -151,17 +152,16 @@ public class MainForm : FormDasar
         {
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            WarnaLatar = Color.FromArgb(29, 80, 59),
-            WarnaGaris = Color.FromArgb(72, 124, 98),
-            Radius = 16,
-            Padding = new Padding(14, 6, 14, 6),
-            Margin = new Padding(0, 1, 14, 0)
+            WarnaLatar = Tema.UtamaTekan,
+            Radius = 20,
+            Padding = new Padding(16, 8, 16, 8),
+            Margin = new Padding(0, 0, 14, 0)
         };
         var info = new Label
         {
             Text = $"{_user.Nama}  •  {_user.Role}",
-            ForeColor = Tema.EmasMuda,
-            Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+            ForeColor = Color.White,
+            Font = new Font(Tema.HurufTebal, 9.5f),
             AutoSize = true,
             BackColor = Color.Transparent,
             UseMnemonic = false
@@ -174,7 +174,16 @@ public class MainForm : FormDasar
         kanan.Controls.Add(Ui.TombolGelap("Keluar Akun", (s, e) => { Logout = true; DialogResult = DialogResult.OK; }, lebar: 115));
 
         header.Controls.Add(kanan);
-        return header;
+
+        var wadah = new Panel
+        {
+            Dock = DockStyle.Top,
+            BackColor = Tema.Latar,
+            Padding = new Padding(16, 14, 16, 6),
+            Height = Math.Max(86, kiri.PreferredSize.Height + 6) + 20
+        };
+        wadah.Controls.Add(header);
+        return wadah;
     }
 
     private void BuatTab()
